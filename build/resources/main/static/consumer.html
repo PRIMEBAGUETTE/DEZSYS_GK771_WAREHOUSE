@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Warehouse Data Viewer</title>
+</head>
+<body>
+<h1>Warehouse Data Viewer</h1>
+
+<label for="filterWarehouse">Standort filtern:</label>
+<input type="text" id="filterWarehouse" placeholder="z.B. Linz Bahnhof">
+
+<label for="filterProduct">Produktname filtern:</label>
+<input type="text" id="filterProduct" placeholder="z.B. Bio Orangensaft Sonne">
+
+<button onclick="renderTable()">Filter anwenden</button>
+
+<table border="1" id="warehouseTable">
+    <thead>
+    <tr>
+        <th>Standort</th>
+        <th>Produkt ID</th>
+        <th>Produkt Name</th>
+        <th>Kategorie</th>
+        <th>Menge</th>
+        <th>Einheit</th>
+        <th>Timestamp</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- Dynamische Daten werden hier eingefügt -->
+    </tbody>
+</table>
+
+<script>
+    let warehouseData = [];
+
+    // Daten vom Spring Boot Endpoint laden
+    fetch('/all')
+        .then(response => response.json())
+        .then(data => {
+            warehouseData = data;
+            renderTable(); // Tabelle initial rendern
+        })
+        .catch(error => console.error('Fehler beim Laden der Daten:', error));
+
+    function renderTable() {
+        const filterWarehouse = document.getElementById("filterWarehouse").value.toLowerCase();
+        const filterProduct = document.getElementById("filterProduct").value.toLowerCase();
+        const tbody = document.querySelector("#warehouseTable tbody");
+        tbody.innerHTML = "";
+
+        warehouseData.forEach(warehouse => {
+            warehouse.productData.forEach(product => {
+                if ((warehouse.warehouseName.toLowerCase().includes(filterWarehouse)) &&
+                    (product.productName.toLowerCase().includes(filterProduct))) {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${warehouse.warehouseName}</td>
+                        <td>${product.productID}</td>
+                        <td>${product.productName}</td>
+                        <td>${product.productCategory}</td>
+                        <td>${product.productQuantity}</td>
+                        <td>${product.productUnit}</td>
+                        <td>${warehouse.timestamp}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
